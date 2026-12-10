@@ -31,32 +31,38 @@ int main()
     // }
     
     // Counting
-    int top3[] = {-1,-1,-1};
+    int top3[] = {-1,-1,-1,-1};
     int top3_ct[4] = {0};
-    int top3_length = 3;
+    int top3_length = 4;
+    int placeholder_index = 3;
 
     for (int i = 0; i < LINES; i++)
     {
-        int top3index = indexOf(sorted_numbers[i], top3, top3_length);
-        if (top3index >= 0)
+        int current_number = sorted_numbers[i];
+        int current_index = indexOf(current_number, top3, top3_length);
+        
+        if (current_index >= 0) // does current number exist in top3?
         {
-            top3_ct[top3index]++;
+            top3_ct[current_index]++;
         }
         else
         {
-            // find proper index to plug in new number
-            // compare new num with min ct of stored
-            if(minimum)
+            int placeholder_ct = top3_ct[placeholder_index];
+            int current_minimum_index = indexOf(minimum(top3_ct, top3_length-1), top3_ct, top3_length-1); // indexof min ct
+            
+            if (placeholder_ct <= 0) // is the placeholder empty?
             {
-                
-                // does the placeholder get cemented or does it get replaced with a new placeholder?
+                top3[placeholder_index] = current_number;
+                top3_ct[placeholder_index] = 1;
             }
-            top3_ct[3]++;
-            
-            
-            top3index = indexOf(minimum(top3_ct, top3_length), top3_ct, top3_length);
-            top3[top3index] = sorted_numbers[i];
-            top3_ct[top3index] = 1;
+            else if (placeholder_ct > minimum(top3_ct, top3_length-1)) // is the placeholder worthy of insertion?
+            {
+                top3[current_minimum_index] = top3[placeholder_index];
+                top3_ct[current_minimum_index] = top3_ct[placeholder_index];
+            }
+
+            top3[placeholder_index] = current_number;
+            top3_ct[placeholder_index] = 1;
         }
     }
     
@@ -142,4 +148,4 @@ int indexOf(int target, int *original, int length)
         }
     }
     return -1;
-}=
+}
