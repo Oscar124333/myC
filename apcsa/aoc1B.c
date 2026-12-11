@@ -1,12 +1,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include <limits.h>
 
-const int LINES = 2004;
+const int LINES = 2005;
 
 // Prototypes
 int* sort_list(int *arr, int length);
-int minimum(int *arr, int length);
+int maximum(int *arr, int length);
 int indexOf(int target, int *original, int length);
 
 int main()
@@ -16,13 +17,14 @@ int main()
     // Allocate list
     int *unique_numbers = malloc(LINES*sizeof(int));
 
-    for (int i = 0; i < LINES; i++)
+    for (int i = 0; i < LINES-1; i++)
     {
         fscanf(input_ptr, "%d", &unique_numbers[i]); 
     }
     
     // Sort said list
     int *sorted_numbers = sort_list(unique_numbers, LINES);
+    sorted_numbers[LINES] = 0; // forces later loop to check once more @ end; fills in placeholder
     
     // Check array (DEBUG)
     // for (int i = 0; i < LINES; i++)
@@ -31,12 +33,12 @@ int main()
     // }
     
     // Counting
-    int top3[] = {-1,-1,-1,-1};
-    int top3_ct[4] = {0};
+    int top3[4] = {0};
+    int top3_ct[] = {INT_MAX, INT_MAX, INT_MAX, INT_MAX};
     int top3_length = 4;
     int placeholder_index = 3;
 
-    for (int i = 0; i < LINES; i++)
+    for (int i = 2; i < LINES; i++) // first... two indices are 0 (??? idk why)
     {
         int current_number = sorted_numbers[i];
         int current_index = indexOf(current_number, top3, top3_length);
@@ -47,16 +49,9 @@ int main()
         }
         else
         {
-            int placeholder_ct = top3_ct[placeholder_index];
-            int current_minimum_index = indexOf(minimum(top3_ct, top3_length-1), top3_ct, top3_length-1); // indexof min ct
-            
-            if (placeholder_ct <= 0) // is the placeholder empty?
+            if (top3_ct[placeholder_index] < maximum(top3_ct, top3_length-1)) // is the placeholder worthy of insertion?
             {
-                top3[placeholder_index] = current_number;
-                top3_ct[placeholder_index] = 1;
-            }
-            else if (placeholder_ct > minimum(top3_ct, top3_length-1)) // is the placeholder worthy of insertion?
-            {
+                int current_minimum_index = indexOf(maximum(top3_ct, top3_length-1), top3_ct, top3_length-1); // indexof min ct
                 top3[current_minimum_index] = top3[placeholder_index];
                 top3_ct[current_minimum_index] = top3_ct[placeholder_index];
             }
@@ -108,16 +103,16 @@ int* sort_list(int *arr, int length)
     return output;
 }
 
-int leastOf(int a, int b)
+int greatestOf(int a, int b)
 {
-    if (a < b) {return a;} else {return b;}
+    if (a > b) {return a;} else {return b;}
 }
 
-int minimum(int *arr, int length)
+int maximum(int *arr, int length)
 {
     if (length == 2)
     {
-        return leastOf(arr[0], arr[1]);
+        return greatestOf(arr[0], arr[1]);
     }
     else if (length == 1)
     {
@@ -132,10 +127,10 @@ int minimum(int *arr, int length)
     int *L_half = copy_list(arr, length);
     int *R_half = copy_list(&arr[half_length], half_length);
     
-    int L_least = minimum(L_half, half_length);
-    int R_least = minimum(R_half, length - half_length);
+    int L_least = maximum(L_half, half_length);
+    int R_least = maximum(R_half, length - half_length);
 
-    return leastOf(L_least, R_least);
+    return greatestOf(L_least, R_least);
 }
 
 int indexOf(int target, int *original, int length)

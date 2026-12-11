@@ -25,12 +25,12 @@ int main()
     int *sorted_numbers = sort_list(unique_numbers, LINES);
     
     // Counting
-    int top3[] = {-1,-1,-1,-1};
+    int top3[4] = {0};
     int top3_ct[4] = {0};
     int top3_length = 4;
     int placeholder_index = 3;
 
-    for (int i = 0; i < LINES; i++)
+    for (int i = 1; i < LINES; i++) // first index is 0
     {
         int current_number = sorted_numbers[i];
         int current_index = indexOf(current_number, top3, top3_length);
