@@ -24,12 +24,6 @@ int main()
     // Sort said list
     int *sorted_numbers = sort_list(unique_numbers, LINES);
     
-    // Check array (DEBUG)
-    // for (int i = 0; i < LINES; i++)
-    // {
-    //     printf("%d\n", sorted_numbers[i]);
-    // }
-    
     // Counting
     int top3[] = {-1,-1,-1,-1};
     int top3_ct[4] = {0};
@@ -47,20 +41,14 @@ int main()
         }
         else
         {
-            int placeholder_ct = top3_ct[placeholder_index];
-            int current_minimum_index = indexOf(minimum(top3_ct, top3_length-1), top3_ct, top3_length-1); // indexof min ct
-            
-            if (placeholder_ct <= 0) // is the placeholder empty?
+            if (top3_ct[placeholder_index] > minimum(top3_ct, top3_length-1)) // is the placeholder worthy of insertion?
             {
-                top3[placeholder_index] = current_number;
-                top3_ct[placeholder_index] = 1;
-            }
-            else if (placeholder_ct > minimum(top3_ct, top3_length-1)) // is the placeholder worthy of insertion?
-            {
+                int current_minimum_index = indexOf(minimum(top3_ct, top3_length-1), top3_ct, top3_length-1); // indexof min ct
                 top3[current_minimum_index] = top3[placeholder_index];
                 top3_ct[current_minimum_index] = top3_ct[placeholder_index];
             }
 
+            // replace placeholder by default in else case
             top3[placeholder_index] = current_number;
             top3_ct[placeholder_index] = 1;
         }
@@ -123,10 +111,6 @@ int minimum(int *arr, int length)
     {
         return arr[0];
     }
-    // else
-    // {
-    //     length--;
-    // }
     
     int half_length = (int) (length/2.0 + 0.5);
     int *L_half = copy_list(arr, length);
